@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipe Dream</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    
+    <section class="landing-page hidden" id="landing-page">
+        <div class="landing-card">
+            <div class="landing-brand">
+                <span class="brand-dot"></span>
+                <span>PIPE DREAM</span>
+            </div>
+
+            <h1 class="welcome-title">Welcome, <span id="welcome-username">Player</span>!</h1>
+            <p class="welcome-subtitle">Ready to build the pipeline? Check your personal bests below.</p>
+
+            <div class="landing-stats">
+                <div class="landing-stat-box">
+                    <span class="stat-label">HIGHEST LEVEL REACHED</span>
+                    <span class="landing-stat-value" id="stat-highest-level">1</span>
+                </div>
+                <div class="landing-stat-box">
+                    <span class="stat-label">HIGHEST SCORE ACHIEVED</span>
+                    <span class="landing-stat-value accent-green" id="stat-highest-score">0</span>
+                </div>
+            </div>
+
+            <div class="landing-actions">
+                <button type="button" class="btn btn-primary btn-play" id="btn-play-game">Play Game</button>
+                <div class="landing-secondary-actions">
+                    <button type="button" class="btn btn-secondary hidden" id="btn-admin-users">Admin: View Users</button>
+                    <button type="button" class="btn btn-danger" id="btn-logout">Logout</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <div class="app-shell hidden" id="game-shell">
+        
+        <header class="hud-bar">
+            <div class="brand">
+                <span class="brand-dot"></span>
+                <h1>PIPE DREAM</h1>
+            </div>
+
+            <div class="hud-stats">
+                <div class="stat-box">
+                    <span class="stat-label">LEVEL</span>
+                    <span class="stat-value" id="hud-level">1</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">SCORE</span>
+                    <span class="stat-value" id="hud-score">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">FLOW GOAL</span>
+                    <span class="stat-value" id="hud-goal">0 / 10</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">START IN</span>
+                    <span class="stat-value accent-warn" id="hud-timer">15.0s</span>
+                </div>
+            </div>
+
+            <div class="hud-controls">
+                <button type="button" class="btn btn-icon" id="btn-mute" title="Mute / Unmute (M)">Sound: ON</button>
+                <button type="button" class="btn btn-icon" id="btn-pause" title="Pause / Resume (P)">Pause</button>
+                <button type="button" class="btn btn-icon" id="btn-help" title="How to Play">How to Play</button>
+                <button type="button" class="btn btn-icon" id="btn-settings" title="Settings">Settings</button>
+                <button type="button" class="btn btn-danger" id="btn-restart" title="Restart Game">Restart</button>
+                <button type="button" class="btn btn-secondary" id="btn-menu" title="Return to Welcome Page">Menu</button>
+            </div>
+        </header>
+
+        
+        <main class="workspace">
+            
+            <aside class="queue-panel">
+                <div class="panel-header">
+                    <h2>PIPE QUEUE</h2>
+                    <span class="badge-next">NEXT TOP</span>
+                </div>
+
+                <div class="queue-list" id="queue-list">
+                    <div class="queue-slot queue-slot-next">
+                        <span class="slot-tag">NEXT</span>
+                        <canvas class="queue-canvas" width="64" height="64" data-slot="0"></canvas>
+                    </div>
+                    <div class="queue-slot">
+                        <canvas class="queue-canvas" width="64" height="64" data-slot="1"></canvas>
+                    </div>
+                    <div class="queue-slot">
+                        <canvas class="queue-canvas" width="64" height="64" data-slot="2"></canvas>
+                    </div>
+                    <div class="queue-slot">
+                        <canvas class="queue-canvas" width="64" height="64" data-slot="3"></canvas>
+                    </div>
+                    <div class="queue-slot">
+                        <canvas class="queue-canvas" width="64" height="64" data-slot="4"></canvas>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-fast" id="btn-fast-flow">
+                    FAST FLOW <span class="key-hint">[SPACE]</span>
+                </button>
+            </aside>
+
+            
+            <section class="board-stage">
+                <div class="canvas-wrapper">
+                    <canvas id="game-canvas" width="640" height="448"></canvas>
+
+                    
+                    <div class="board-overlay hidden" id="board-overlay">
+                        <div class="overlay-card">
+                            <h2 id="overlay-title">PAUSED</h2>
+                            <p id="overlay-message">Click Resume or press P to continue.</p>
+                            <div class="overlay-actions">
+                                <button type="button" class="btn btn-primary" id="btn-overlay-primary">Resume</button>
+                                <button type="button" class="btn btn-secondary hidden" id="btn-overlay-secondary">Menu</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    
+    <div class="modal-backdrop hidden" id="modal-help">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>How to Play</h2>
+                <button type="button" class="btn-close" data-close="modal-help">&times;</button>
+            </div>
+            <div class="modal-body">
+                <ul class="rules-list">
+                    <li><strong>Build the Pipeline:</strong> Click any empty grid tile to place the <strong>NEXT</strong> pipe from the top of the queue.</li>
+                    <li><strong>Beat the Countdown:</strong> Green fluid starts flowing from the Start Valve when the timer hits zero.</li>
+                    <li><strong>Meet the Flow Goal:</strong> Guide the fluid through at least the required number of pipe segments before it hits a dead end or leaks.</li>
+                    <li><strong>Replace Dry Pipes:</strong> You can click an existing dry pipe to overwrite it with the next piece (costs <strong>-50 pts</strong>). Pipes containing fluid are locked.</li>
+                    <li><strong>Cross-Over Bonus:</strong> Routing fluid through both channels of a <strong>Cross (+)</strong> pipe awards a <strong>+250 pt</strong> bonus.</li>
+                    <li><strong>Fast Flow:</strong> Press <strong>Space</strong> or click <strong>Fast Flow</strong> once your pipeline is ready to speed up the fluid and earn double points per segment.</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-close="modal-help">Got It</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="modal-backdrop hidden" id="modal-settings">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button type="button" class="btn-close" data-close="modal-settings">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-row">
+                    <label for="setting-mute">Mute All Sound Effects</label>
+                    <input type="checkbox" id="setting-mute">
+                </div>
+                <div class="setting-row">
+                    <label for="setting-volume">Master Volume (<span id="volume-label">50%</span>)</label>
+                    <input type="range" id="setting-volume" min="0" max="100" value="50">
+                </div>
+                <div class="setting-row">
+                    <label for="setting-preview">Show Hover Placement Preview</label>
+                    <input type="checkbox" id="setting-preview" checked>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-close="modal-settings">Save &amp; Close</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="modal-backdrop" id="auth-gate">
+        <div class="modal-card auth-card">
+            <div class="modal-header">
+                <h2>Pipe Dream Account</h2>
+            </div>
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="tab-login">Log In</button>
+                <button type="button" class="auth-tab" id="tab-signup">Sign Up</button>
+            </div>
+            <div class="modal-body">
+                <div class="auth-error hidden" id="auth-error"></div>
+
+                
+                <form id="form-login" class="auth-form">
+                    <div class="form-group">
+                        <label for="login-username">Username</label>
+                        <input type="text" id="login-username" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Log In</button>
+                </form>
+
+                
+                <form id="form-signup" class="auth-form hidden">
+                    <div class="form-group">
+                        <label for="signup-firstname">First Name</label>
+                        <input type="text" id="signup-firstname" required autocomplete="given-name">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-username">Username (unique)</label>
+                        <input type="text" id="signup-username" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" required autocomplete="new-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal-backdrop hidden" id="modal-admin">
+        <div class="modal-card admin-modal-card">
+            <div class="modal-header">
+                <h2>Registered Users</h2>
+                <button type="button" class="btn-close" data-close="modal-admin">&times;</button>
+            </div>
+            <div class="modal-body">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>First Name</th>
+                            <th>Username</th>
+                            <th>High Level</th>
+                            <th>High Score</th>
+                            <th>Role</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-users-body"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-close="modal-admin">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/audio.js"></script>
+    <script src="/static/api.js"></script>
+    <script src="/static/game.js"></script>
+    <script src="/static/auth.js"></script>
+</body>
+</html>
