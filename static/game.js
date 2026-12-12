@@ -4,6 +4,7 @@
     var COLS = 10;
     var ROWS = 7;
     var TILE_SIZE = 64;
+    var CANVAS_WIDTH = (COLS + 0.5) * TILE_SIZE;
     var QUEUE_SIZE = 5;
 
     var DIR_N = 0;
@@ -36,7 +37,7 @@
 
     var hudLevel = document.getElementById("hud-level");
     var hudScore = document.getElementById("hud-score");
-    var hudGoal = document.getElementById("hud-goal");
+    var hudRoutePipes = document.getElementById("hud-route-pipes");
     var hudTimer = document.getElementById("hud-timer");
 
     var btnMute = document.getElementById("btn-mute");
@@ -61,8 +62,8 @@
     var state = {
         level: 1,
         score: 0,
-        flowGoal: 10,
         filledCount: 0,
+        outletRow: 0,
         countdown: 15.0,
         lastTickSecond: 15,
         phase: "COUNTDOWN",
@@ -145,8 +146,8 @@
         }
 
         state.level = levelNum;
-        state.flowGoal = 10 + (levelNum - 1) * 3;
         state.filledCount = 0;
+        state.outletRow = Math.floor(Math.random() * ROWS);
         state.countdown = Math.max(8.0, 15.0 - (levelNum - 1) * 1.0);
         state.lastTickSecond = Math.ceil(state.countdown);
         state.phase = "COUNTDOWN";
@@ -296,13 +297,13 @@
         btnFastFlow.classList.remove("active");
 
         if (won) {
-            var extraPipes = Math.max(0, state.filledCount - state.flowGoal);
-            var levelBonus = 500 + extraPipes * 100;
+            var routeBonus = state.filledCount * 100;
+            var levelBonus = 500 + routeBonus;
             state.score += levelBonus;
             audio.playWin();
             showOverlay(
                 "LEVEL " + state.level + " COMPLETE!",
-                "Flow goal reached (" + state.filledCount + " / " + state.flowGoal + "). Bonus: +" + levelBonus + " pts.",
+                "Outlet reached after " + state.filledCount + " pipes. Route bonus: +" + routeBonus + " pts.",
                 "Next Level",
                 function () {
                     initLevel(state.level + 1, false);
@@ -314,7 +315,7 @@
             audio.playLose();
             showOverlay(
                 "PIPELINE LEAK!",
-                "Fluid stopped at " + state.filledCount + " / " + state.flowGoal + " segments. Final Score: " + state.score + ".",
+                "Fluid stopped after " + state.filledCount + " pipes. Final Score: " + state.score + ".",
                 "Play Again",
                 function () {
                     initLevel(1, true);
@@ -330,8 +331,7 @@
             level: state.level,
             won: won,
             score: state.score,
-            filledCount: state.filledCount,
-            flowGoal: state.flowGoal
+            filledCount: state.filledCount
         }, function (data) {
             if (data && data.user && window.AuthUI && typeof window.AuthUI.updateStats === "function") {
                 window.AuthUI.updateStats(data.user);
@@ -373,7 +373,7 @@
         var nc = head.c + DC[head.exitDir];
 
         if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) {
-            finishLevel(state.filledCount >= state.flowGoal);
+            finishLevel(nc === COLS && nr === state.outletRow);
             return;
         }
 
@@ -382,7 +382,7 @@
         var nextRoute = getExitDirection(nextCell, entryDir);
 
         if (!nextRoute) {
-            finishLevel(state.filledCount >= state.flowGoal);
+            finishLevel(false);
             return;
         }
 
@@ -677,8 +677,35 @@
         targetCtx.stroke();
     }
 
+    function drawOutlet(targetCtx) {
+        var x = COLS * TILE_SIZE;
+        var y = (state.outletRow + 0.5) * TILE_SIZE;
+
+        targetCtx.strokeStyle = "#64748b";
+        targetCtx.lineWidth = 18;
+        targetCtx.beginPath();
+        targetCtx.moveTo(x, y);
+        targetCtx.lineTo(x + 20, y);
+        targetCtx.stroke();
+
+        targetCtx.strokeStyle = "#10b981";
+        targetCtx.lineWidth = 8;
+        targetCtx.beginPath();
+        targetCtx.moveTo(x, y);
+        targetCtx.lineTo(x + 20, y);
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = "#0f172a";
+        targetCtx.strokeStyle = "#34d399";
+        targetCtx.lineWidth = 4;
+        targetCtx.beginPath();
+        targetCtx.arc(x + 20, y, 10, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.stroke();
+    }
+
     function renderBoard() {
-        ctx.clearRect(0, 0, COLS * TILE_SIZE, ROWS * TILE_SIZE);
+        ctx.clearRect(0, 0, CANVAS_WIDTH, ROWS * TILE_SIZE);
 
         for (var r = 0; r < ROWS; r++) {
             for (var c = 0; c < COLS; c++) {
@@ -718,6 +745,8 @@
             }
         }
 
+        drawOutlet(ctx);
+
         if (settings.showPreview && state.hoverCell && !state.paused &&
             (state.phase === "COUNTDOWN" || state.phase === "FLOWING")) {
             var hr = state.hoverCell.r;
@@ -752,13 +781,7 @@
     function updateHUD() {
         hudLevel.textContent = String(state.level);
         hudScore.textContent = String(state.score);
-        hudGoal.textContent = state.filledCount + " / " + state.flowGoal;
-
-        if (state.filledCount >= state.flowGoal) {
-            hudGoal.classList.add("accent-green");
-        } else {
-            hudGoal.classList.remove("accent-green");
-        }
+        hudRoutePipes.textContent = String(state.filledCount);
 
         if (state.phase === "COUNTDOWN") {
             hudTimer.textContent = state.countdown.toFixed(1) + "s";
@@ -982,7 +1005,7 @@
         }
     };
 
-    ctx = setupHighDPICanvas(canvas, COLS * TILE_SIZE, ROWS * TILE_SIZE);
+    ctx = setupHighDPICanvas(canvas, CANVAS_WIDTH, ROWS * TILE_SIZE);
     for (var q = 0; q < queueCanvases.length; q++) {
         setupHighDPICanvas(queueCanvases[q], TILE_SIZE, TILE_SIZE);
     }

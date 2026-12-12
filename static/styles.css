@@ -367,8 +367,8 @@ body {
 
 .canvas-wrapper {
     position: relative;
-    width: 640px;
-    height: 448px;
+    width: 676px;
+    height: 452px;
     border: 2px solid var(--border-color);
     border-radius: var(--radius-sm);
     overflow: hidden;
@@ -377,7 +377,7 @@ body {
 
 #game-canvas {
     display: block;
-    width: 640px;
+    width: 672px;
     height: 448px;
     cursor: pointer;
 }

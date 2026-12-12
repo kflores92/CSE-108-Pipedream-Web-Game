@@ -59,8 +59,8 @@
                     <span class="stat-value" id="hud-score">0</span>
                 </div>
                 <div class="stat-box">
-                    <span class="stat-label">FLOW GOAL</span>
-                    <span class="stat-value" id="hud-goal">0 / 10</span>
+                    <span class="stat-label">ROUTE PIPES</span>
+                    <span class="stat-value" id="hud-route-pipes">0</span>
                 </div>
                 <div class="stat-box">
                     <span class="stat-label">START IN</span>
@@ -144,10 +144,11 @@
                 <ul class="rules-list">
                     <li><strong>Build the Pipeline:</strong> Click any empty grid tile to place the <strong>NEXT</strong> pipe from the top of the queue.</li>
                     <li><strong>Beat the Countdown:</strong> Green fluid starts flowing from the Start Valve when the timer hits zero.</li>
-                    <li><strong>Meet the Flow Goal:</strong> Guide the fluid through at least the required number of pipe segments before it hits a dead end or leaks.</li>
+                    <li><strong>Reach the Outlet:</strong> Route the fluid to the green outlet on the right edge. Flowing out anywhere else ends the level.</li>
+                    <li><strong>Build a Longer Route:</strong> Each pipe the fluid travels through earns points, with an extra route-length bonus when you reach the outlet.</li>
                     <li><strong>Replace Dry Pipes:</strong> You can click an existing dry pipe to overwrite it with the next piece (costs <strong>-50 pts</strong>). Pipes containing fluid are locked.</li>
                     <li><strong>Cross-Over Bonus:</strong> Routing fluid through both channels of a <strong>Cross (+)</strong> pipe awards a <strong>+250 pt</strong> bonus.</li>
-                    <li><strong>Fast Flow:</strong> Press <strong>Space</strong> or click <strong>Fast Flow</strong> once your pipeline is ready to speed up the fluid and earn double points per segment.</li>
+                    <li><strong>Fast Flow:</strong> Press <strong>Space</strong> or click <strong>Fast Flow</strong> to speed up the fluid and earn double points per pipe.</li>
                 </ul>
             </div>
             <div class="modal-footer">
