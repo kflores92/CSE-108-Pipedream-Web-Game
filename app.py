@@ -1,4 +1,6 @@
-from flask import Flask, jsonify, render_template, request, session
+import os
+
+from flask import Flask, jsonify, render_template, request, send_from_directory, session
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import inspect, text
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -76,6 +78,11 @@ def init_db():
 @app.route("/")
 def index():
     return render_template("index.html")
+
+
+@app.route("/audio/relax.mp3")
+def relax_audio():
+    return send_from_directory(os.path.join(app.root_path, "audio"), "relax.mp3", mimetype="audio/mpeg")
 
 
 @app.route("/api/me", methods=["GET"])
@@ -174,6 +181,33 @@ def log_result():
 
     db.session.commit()
     return jsonify({"message": "Stats updated.", "user": user.to_dict()}), 200
+
+
+@app.route("/api/leaderboard", methods=["GET"])
+def get_leaderboard():
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"error": "Authentication required."}), 401
+
+    user = db.session.get(User, user_id)
+    if not user:
+        session.clear()
+        return jsonify({"error": "Authentication required."}), 401
+
+    users = User.query.order_by(
+        User.highest_score.desc(),
+        User.highest_level.desc(),
+        User.username.asc()
+    ).all()
+    leaderboard = [
+        {
+            "username": entry.username,
+            "highest_level": entry.highest_level,
+            "highest_score": entry.highest_score,
+        }
+        for entry in users
+    ]
+    return jsonify({"leaderboard": leaderboard}), 200
 
 
 @app.route("/api/admin/users", methods=["GET"])

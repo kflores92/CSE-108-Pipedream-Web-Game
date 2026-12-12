@@ -28,6 +28,7 @@
 
     var audio = new AudioEngine();
     var settings = BackendAPI.loadSettings();
+    var gameMusicActive = false;
 
     var canvas = document.getElementById("game-canvas");
     var ctx = canvas.getContext("2d");
@@ -39,6 +40,7 @@
     var hudTimer = document.getElementById("hud-timer");
 
     var btnMute = document.getElementById("btn-mute");
+    var btnMusic = document.getElementById("btn-music");
     var btnPause = document.getElementById("btn-pause");
     var btnHelp = document.getElementById("btn-help");
     var btnSettings = document.getElementById("btn-settings");
@@ -54,9 +56,6 @@
 
     var modalHelp = document.getElementById("modal-help");
     var modalSettings = document.getElementById("modal-settings");
-    var inputMute = document.getElementById("setting-mute");
-    var inputVolume = document.getElementById("setting-volume");
-    var volumeLabel = document.getElementById("volume-label");
     var inputPreview = document.getElementById("setting-preview");
 
     var state = {
@@ -133,6 +132,8 @@
         state.paused = true;
         hideOverlay();
         closeAllModals();
+        gameMusicActive = false;
+        audio.fadeOutBackgroundMusic();
         if (window.AuthUI && typeof window.AuthUI.showLandingPage === "function") {
             window.AuthUI.showLandingPage();
         }
@@ -833,11 +834,9 @@
 
     function applySettingsToUI() {
         audio.setMuted(settings.muted);
-        audio.setVolume(settings.volume / 100);
         btnMute.textContent = settings.muted ? "Sound: OFF" : "Sound: ON";
-        inputMute.checked = settings.muted;
-        inputVolume.value = String(settings.volume);
-        volumeLabel.textContent = settings.volume + "%";
+        btnMusic.textContent = settings.musicEnabled ? "Music: ON" : "Music: OFF";
+        btnMusic.setAttribute("aria-pressed", String(settings.musicEnabled));
         inputPreview.checked = settings.showPreview;
     }
 
@@ -891,6 +890,20 @@
         applySettingsToUI();
     });
 
+    btnMusic.addEventListener("click", function () {
+        settings.musicEnabled = !settings.musicEnabled;
+        BackendAPI.saveSettings(settings);
+        applySettingsToUI();
+
+        if (gameMusicActive) {
+            if (settings.musicEnabled) {
+                audio.playBackgroundMusic();
+            } else {
+                audio.fadeOutBackgroundMusic();
+            }
+        }
+    });
+
     btnPause.addEventListener("click", togglePause);
 
     btnHelp.addEventListener("click", function () {
@@ -908,18 +921,6 @@
     btnMenu.addEventListener("click", returnToMenu);
 
     btnFastFlow.addEventListener("click", toggleFastFlow);
-
-    inputMute.addEventListener("change", function () {
-        settings.muted = inputMute.checked;
-        BackendAPI.saveSettings(settings);
-        applySettingsToUI();
-    });
-
-    inputVolume.addEventListener("input", function () {
-        settings.volume = parseInt(inputVolume.value, 10);
-        BackendAPI.saveSettings(settings);
-        applySettingsToUI();
-    });
 
     inputPreview.addEventListener("change", function () {
         settings.showPreview = inputPreview.checked;
@@ -972,6 +973,10 @@
             state.paused = true;
         },
         unlockAndStart: function (user) {
+            gameMusicActive = true;
+            if (settings.musicEnabled) {
+                audio.playBackgroundMusic();
+            }
             state.score = user.current_score;
             initLevel(user.current_level, false);
         }

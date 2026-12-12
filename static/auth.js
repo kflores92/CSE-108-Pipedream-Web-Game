@@ -18,9 +18,12 @@
     var statHighestScore = document.getElementById("stat-highest-score");
 
     var btnPlayGame = document.getElementById("btn-play-game");
+    var btnLeaderboard = document.getElementById("btn-leaderboard");
     var btnAdminUsers = document.getElementById("btn-admin-users");
     var btnLogout = document.getElementById("btn-logout");
 
+    var modalLeaderboard = document.getElementById("modal-leaderboard");
+    var leaderboardBody = document.getElementById("leaderboard-body");
     var modalAdmin = document.getElementById("modal-admin");
     var adminUsersBody = document.getElementById("admin-users-body");
 
@@ -129,6 +132,7 @@
         currentUser = null;
         landingPage.classList.add("hidden");
         gameShell.classList.add("hidden");
+        modalLeaderboard.classList.add("hidden");
         modalAdmin.classList.add("hidden");
         authGate.classList.remove("hidden");
         switchTab("login");
@@ -189,6 +193,48 @@
             }
         });
     }
+
+    function loadLeaderboard() {
+        leaderboardBody.innerHTML = "<tr><td colspan=\"4\">Loading...</td></tr>";
+        modalLeaderboard.classList.remove("hidden");
+
+        ajaxRequest("GET", "/api/leaderboard", null, function (status, data) {
+            if (status !== 200 || !data.leaderboard) {
+                leaderboardBody.innerHTML = "<tr><td colspan=\"4\">Unable to load leaderboard.</td></tr>";
+                return;
+            }
+
+            leaderboardBody.innerHTML = "";
+            if (data.leaderboard.length === 0) {
+                leaderboardBody.innerHTML = "<tr><td colspan=\"4\">No users yet.</td></tr>";
+                return;
+            }
+
+            for (var i = 0; i < data.leaderboard.length; i++) {
+                var entry = data.leaderboard[i];
+                var row = document.createElement("tr");
+
+                var rankCell = document.createElement("td");
+                rankCell.textContent = String(i + 1);
+
+                var usernameCell = document.createElement("td");
+                usernameCell.textContent = entry.username;
+
+                var levelCell = document.createElement("td");
+                levelCell.textContent = String(entry.highest_level);
+
+                var scoreCell = document.createElement("td");
+                scoreCell.textContent = String(entry.highest_score);
+
+                row.appendChild(rankCell);
+                row.appendChild(usernameCell);
+                row.appendChild(levelCell);
+                row.appendChild(scoreCell);
+                leaderboardBody.appendChild(row);
+            }
+        });
+    }
+
     window.AuthUI = {
         showLandingPage: showLandingPage,
         updateStats: function (user) {
@@ -264,7 +310,15 @@
         });
     });
 
+    btnLeaderboard.addEventListener("click", loadLeaderboard);
     btnAdminUsers.addEventListener("click", loadAdminUsers);
+
+    var leaderboardCloseBtns = modalLeaderboard.querySelectorAll("[data-close]");
+    for (var i = 0; i < leaderboardCloseBtns.length; i++) {
+        leaderboardCloseBtns[i].addEventListener("click", function () {
+            modalLeaderboard.classList.add("hidden");
+        });
+    }
 
     var adminCloseBtns = modalAdmin.querySelectorAll("[data-close]");
     for (var i = 0; i < adminCloseBtns.length; i++) {

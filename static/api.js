@@ -58,7 +58,7 @@ var BackendAPI = {
     loadSettings: function () {
         var defaults = {
             muted: false,
-            volume: 50,
+            musicEnabled: true,
             showPreview: true
         };
         try {
@@ -69,7 +69,7 @@ var BackendAPI = {
             var saved = JSON.parse(raw);
             return {
                 muted: typeof saved.muted === "boolean" ? saved.muted : defaults.muted,
-                volume: typeof saved.volume === "number" ? saved.volume : defaults.volume,
+                musicEnabled: typeof saved.musicEnabled === "boolean" ? saved.musicEnabled : defaults.musicEnabled,
                 showPreview: typeof saved.showPreview === "boolean" ? saved.showPreview : defaults.showPreview
             };
         } catch (e) {

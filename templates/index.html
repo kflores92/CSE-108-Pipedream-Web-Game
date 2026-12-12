@@ -32,6 +32,7 @@
             <div class="landing-actions">
                 <button type="button" class="btn btn-primary btn-play" id="btn-play-game">Play Game</button>
                 <div class="landing-secondary-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-leaderboard">Leaderboard</button>
                     <button type="button" class="btn btn-secondary hidden" id="btn-admin-users">Admin: View Users</button>
                     <button type="button" class="btn btn-danger" id="btn-logout">Logout</button>
                 </div>
@@ -69,6 +70,7 @@
 
             <div class="hud-controls">
                 <button type="button" class="btn btn-icon" id="btn-mute" title="Mute / Unmute (M)">Sound: ON</button>
+                <button type="button" class="btn btn-icon" id="btn-music" title="Toggle background music" aria-pressed="true">Music: ON</button>
                 <button type="button" class="btn btn-icon" id="btn-pause" title="Pause / Resume (P)">Pause</button>
                 <button type="button" class="btn btn-icon" id="btn-help" title="How to Play">How to Play</button>
                 <button type="button" class="btn btn-icon" id="btn-settings" title="Settings">Settings</button>
@@ -163,14 +165,6 @@
             </div>
             <div class="modal-body">
                 <div class="setting-row">
-                    <label for="setting-mute">Mute All Sound Effects</label>
-                    <input type="checkbox" id="setting-mute">
-                </div>
-                <div class="setting-row">
-                    <label for="setting-volume">Master Volume (<span id="volume-label">50%</span>)</label>
-                    <input type="range" id="setting-volume" min="0" max="100" value="50">
-                </div>
-                <div class="setting-row">
                     <label for="setting-preview">Show Hover Placement Preview</label>
                     <input type="checkbox" id="setting-preview" checked>
                 </div>
@@ -223,6 +217,31 @@
                     </div>
                     <button type="submit" class="btn btn-primary btn-full">Create Account</button>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop hidden" id="modal-leaderboard">
+        <div class="modal-card admin-modal-card">
+            <div class="modal-header">
+                <h2>Leaderboard</h2>
+                <button type="button" class="btn-close" data-close="modal-leaderboard">&times;</button>
+            </div>
+            <div class="modal-body">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Username</th>
+                            <th>Highest Level</th>
+                            <th>Highest Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-close="modal-leaderboard">Close</button>
             </div>
         </div>
     </div>

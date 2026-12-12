@@ -2,6 +2,10 @@ function AudioEngine() {
     this.ctx = null;
     this.muted = false;
     this.volume = 0.5;
+    this.backgroundMusic = new Audio("/audio/relax.mp3");
+    this.backgroundMusic.loop = true;
+    this.backgroundMusic.volume = 0;
+    this.backgroundFadeTimer = null;
 }
 
 AudioEngine.prototype.init = function () {
@@ -23,6 +27,42 @@ AudioEngine.prototype.setMuted = function (isMuted) {
 AudioEngine.prototype.setVolume = function (vol) {
     var clamped = Math.max(0, Math.min(1, vol));
     this.volume = clamped;
+};
+
+AudioEngine.prototype.fadeBackgroundMusic = function (targetVolume, duration, pauseWhenDone) {
+    var track = this.backgroundMusic;
+    if (this.backgroundFadeTimer !== null) {
+        window.clearInterval(this.backgroundFadeTimer);
+    }
+
+    var startVolume = track.volume;
+    var startedAt = Date.now();
+    this.backgroundFadeTimer = window.setInterval(function () {
+        var progress = Math.min(1, (Date.now() - startedAt) / duration);
+        track.volume = startVolume + (targetVolume - startVolume) * progress;
+
+        if (progress === 1) {
+            window.clearInterval(this.backgroundFadeTimer);
+            this.backgroundFadeTimer = null;
+            if (pauseWhenDone) {
+                track.pause();
+            }
+        }
+    }.bind(this), 50);
+};
+
+AudioEngine.prototype.playBackgroundMusic = function () {
+    var playPromise = this.backgroundMusic.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(function (error) {
+            console.warn("Unable to play background music:", error);
+        });
+    }
+    this.fadeBackgroundMusic(0.35, 2200, false);
+};
+
+AudioEngine.prototype.fadeOutBackgroundMusic = function () {
+    this.fadeBackgroundMusic(0, 1600, true);
 };
 
 AudioEngine.prototype.playTone = function (freq, duration, type, gainScale, endFreq) {
