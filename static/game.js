@@ -4,8 +4,11 @@
     var COLS = 10;
     var ROWS = 7;
     var TILE_SIZE = 64;
-    var CANVAS_WIDTH = (COLS + 0.5) * TILE_SIZE;
+    var BOARD_OFFSET = TILE_SIZE * 0.375;
+    var CANVAS_WIDTH = COLS * TILE_SIZE + BOARD_OFFSET * 2;
+    var CANVAS_HEIGHT = ROWS * TILE_SIZE + BOARD_OFFSET * 2;
     var QUEUE_SIZE = 5;
+    var OUTLET_SIDES = ["top", "right", "bottom", "left"];
 
     var DIR_N = 0;
     var DIR_E = 1;
@@ -63,7 +66,8 @@
         level: 1,
         score: 0,
         filledCount: 0,
-        outletRow: 0,
+        outletSide: "right",
+        outletIndex: 0,
         countdown: 15.0,
         lastTickSecond: 15,
         phase: "COUNTDOWN",
@@ -147,7 +151,9 @@
 
         state.level = levelNum;
         state.filledCount = 0;
-        state.outletRow = Math.floor(Math.random() * ROWS);
+        state.outletSide = OUTLET_SIDES[Math.floor(Math.random() * OUTLET_SIDES.length)];
+        state.outletIndex = Math.floor(Math.random() *
+            (state.outletSide === "top" || state.outletSide === "bottom" ? COLS : ROWS));
         state.countdown = Math.max(8.0, 15.0 - (levelNum - 1) * 1.0);
         state.lastTickSecond = Math.ceil(state.countdown);
         state.phase = "COUNTDOWN";
@@ -291,6 +297,19 @@
         return null;
     }
 
+    function reachesOutlet(r, c) {
+        if (state.outletSide === "top") {
+            return r === -1 && c === state.outletIndex;
+        }
+        if (state.outletSide === "right") {
+            return c === COLS && r === state.outletIndex;
+        }
+        if (state.outletSide === "bottom") {
+            return r === ROWS && c === state.outletIndex;
+        }
+        return c === -1 && r === state.outletIndex;
+    }
+
     function finishLevel(won) {
         state.phase = won ? "WON" : "LOST";
         state.fastFlow = false;
@@ -373,7 +392,7 @@
         var nc = head.c + DC[head.exitDir];
 
         if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) {
-            finishLevel(nc === COLS && nr === state.outletRow);
+            finishLevel(reachesOutlet(nr, nc));
             return;
         }
 
@@ -678,34 +697,61 @@
     }
 
     function drawOutlet(targetCtx) {
-        var x = COLS * TILE_SIZE;
-        var y = (state.outletRow + 0.5) * TILE_SIZE;
+        var x;
+        var y;
+        var endX;
+        var endY;
 
+        if (state.outletSide === "top") {
+            x = (state.outletIndex + 0.5) * TILE_SIZE;
+            y = 0;
+            endX = x;
+            endY = -14;
+        } else if (state.outletSide === "right") {
+            x = COLS * TILE_SIZE;
+            y = (state.outletIndex + 0.5) * TILE_SIZE;
+            endX = x + 14;
+            endY = y;
+        } else if (state.outletSide === "bottom") {
+            x = (state.outletIndex + 0.5) * TILE_SIZE;
+            y = ROWS * TILE_SIZE;
+            endX = x;
+            endY = y + 14;
+        } else {
+            x = 0;
+            y = (state.outletIndex + 0.5) * TILE_SIZE;
+            endX = x - 14;
+            endY = y;
+        }
+
+        targetCtx.lineCap = "butt";
         targetCtx.strokeStyle = "#64748b";
-        targetCtx.lineWidth = 18;
+        targetCtx.lineWidth = 14;
         targetCtx.beginPath();
         targetCtx.moveTo(x, y);
-        targetCtx.lineTo(x + 20, y);
+        targetCtx.lineTo(endX, endY);
         targetCtx.stroke();
 
         targetCtx.strokeStyle = "#10b981";
-        targetCtx.lineWidth = 8;
+        targetCtx.lineWidth = 6;
         targetCtx.beginPath();
         targetCtx.moveTo(x, y);
-        targetCtx.lineTo(x + 20, y);
+        targetCtx.lineTo(endX, endY);
         targetCtx.stroke();
 
         targetCtx.fillStyle = "#0f172a";
         targetCtx.strokeStyle = "#34d399";
-        targetCtx.lineWidth = 4;
+        targetCtx.lineWidth = 3;
         targetCtx.beginPath();
-        targetCtx.arc(x + 20, y, 10, 0, Math.PI * 2);
+        targetCtx.arc(endX, endY, 8, 0, Math.PI * 2);
         targetCtx.fill();
         targetCtx.stroke();
     }
 
     function renderBoard() {
-        ctx.clearRect(0, 0, CANVAS_WIDTH, ROWS * TILE_SIZE);
+        ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        ctx.save();
+        ctx.translate(BOARD_OFFSET, BOARD_OFFSET);
 
         for (var r = 0; r < ROWS; r++) {
             for (var c = 0; c < COLS; c++) {
@@ -765,6 +811,7 @@
                 ctx.strokeRect(hx + 1, hy + 1, TILE_SIZE - 2, TILE_SIZE - 2);
             }
         }
+        ctx.restore();
     }
 
     function renderQueue() {
@@ -878,8 +925,8 @@
 
     canvas.addEventListener("mousemove", function (e) {
         var rect = canvas.getBoundingClientRect();
-        var mx = e.clientX - rect.left;
-        var my = e.clientY - rect.top;
+        var mx = e.clientX - rect.left - BOARD_OFFSET;
+        var my = e.clientY - rect.top - BOARD_OFFSET;
         var c = Math.floor(mx / TILE_SIZE);
         var r = Math.floor(my / TILE_SIZE);
 
@@ -897,8 +944,8 @@
     canvas.addEventListener("click", function (e) {
         audio.init();
         var rect = canvas.getBoundingClientRect();
-        var mx = e.clientX - rect.left;
-        var my = e.clientY - rect.top;
+        var mx = e.clientX - rect.left - BOARD_OFFSET;
+        var my = e.clientY - rect.top - BOARD_OFFSET;
         var c = Math.floor(mx / TILE_SIZE);
         var r = Math.floor(my / TILE_SIZE);
 
@@ -1005,7 +1052,7 @@
         }
     };
 
-    ctx = setupHighDPICanvas(canvas, CANVAS_WIDTH, ROWS * TILE_SIZE);
+    ctx = setupHighDPICanvas(canvas, CANVAS_WIDTH, CANVAS_HEIGHT);
     for (var q = 0; q < queueCanvases.length; q++) {
         setupHighDPICanvas(queueCanvases[q], TILE_SIZE, TILE_SIZE);
     }
